@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <section className="hidden items-center justify-center bg-gradient-to-br from-[var(--brand-deep)] to-[var(--brand)] p-12 text-center text-white md:flex md:flex-col md:gap-5">
         <Image src="/brand/company-symbol.png" width={210} height={270} alt="Biểu tượng Vicem Hà Tiên" className="h-[190px] w-auto brightness-0 invert" priority />
         <div><div className="font-display text-[27px]">Nhà máy Xi măng Bình Phước</div><p className="mt-2 text-sm text-white/80">Hệ thống quản lý khí và vỏ chai</p></div>
-        <Image src="/brand/company-slogan.png" width={480} height={85} alt="Thương hiệu xi măng đầu tiên từ 1964" className="w-[300px] brightness-0 invert" />
+        <Image src="/brand/company-slogan-white.png" width={480} height={89} alt="Thương hiệu xi măng đầu tiên từ 1964" className="w-[300px]" />
       </section>
       <section className="flex items-center justify-center px-5 py-10">
         <div className="w-full max-w-[360px]">
