@@ -58,6 +58,11 @@ export function canFeedbackDelivery(profile: Profile) {
   return ["workshop","warehouse_manager","storekeeper","mine_xsc"].includes(profile.role);
 }
 
+/** Xuất Excel Đổi · Mượn · Trả toàn xưởng theo nhóm (V1.0.54). */
+export function canExportInternalReport(profile: Profile) {
+  return ["admin", "workshop", "warehouse_manager"].includes(profile.role);
+}
+
 /**
  * Báo cáo chi phí chỉ dành cho 4 vai trò đã chốt nghiệp vụ.
  * Cần dùng helper này đồng thời ở menu, page và API để tránh lộ dữ liệu qua URL trực tiếp.
