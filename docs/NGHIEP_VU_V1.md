@@ -503,3 +503,8 @@ Có cơ cấu chi phí, xu hướng, top loại khí, bảng tổng hợp theo l
 
 ## Đối chiếu số vỏ trong Số chai & tồn kho (V1.0.53)
 - Bảng "Đối chiếu số vỏ: vận hành trên web ↔ NCC cho thuê" hiện ở cuối trang Số chai & tồn kho cho mọi vai trò có trang này (trừ NCC), chỉ xem; cùng số liệu với Quản trị → Kiểm kê & chốt.
+
+## Báo cáo Excel Đổi · Mượn · Trả toàn xưởng (V1.0.54)
+- Admin, Workshop, Trưởng kho xuất tại trang Phiếu / Hoạt động, chọn Từ ngày – Đến ngày (lọc theo ngày tạo phiếu).
+- 3 sheet: Theo nhóm (từng nhóm × loại khí, có dòng cộng nhóm và tổng toàn xưởng), Toàn xưởng theo loại khí, Chi tiết phiếu.
+- Mỗi loại phiếu có 2 cột: YC (số yêu cầu) và TT (số thực tế Thủ kho xử lý). Phiếu đã hủy / từ chối chỉ hiện ở Chi tiết, không cộng vào tổng.

@@ -7,10 +7,10 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/status-badge";
 import { GroupQuickPanel } from "@/components/group-quick-panel";
 import { requireProfile } from "@/lib/auth/session";
-import { canApproveOfficeBorrow, canCreateGroupRequest, canExecuteWarehouse, canReviewWarehouse } from "@/lib/auth/permissions";
+import { canApproveOfficeBorrow, canCreateGroupRequest, canExecuteWarehouse, canExportInternalReport, canReviewWarehouse } from "@/lib/auth/permissions";
 import { getGroupQuickData, listInternalRequests } from "@/lib/services/internal";
 import { isOfficeHours } from "@/lib/working-hours";
-import { formatNumber } from "@/lib/utils";
+import { formatNumber, toDateInput } from "@/lib/utils";
 
 const typeLabel: Record<string,string> = { exchange: "Đổi chai", borrow: "Mượn thêm", return: "Trả chai" };
 
@@ -43,6 +43,15 @@ export default async function InternalPage({ searchParams }: { searchParams: Pro
     {!isGroupUser ? <><div className="role-page-heading"><div><div className="role-kicker">Phiếu nội bộ</div><h1>{profile.role === "storekeeper" ? "Phiếu chờ xử lý" : profile.role === "warehouse_manager" ? "Phiếu cần duyệt" : "Mượn · Đổi · Trả nội bộ"}</h1><p>Một phiếu có thể gồm nhiều loại khí. Kho nhập số lượng thực tế riêng từng dòng; hệ thống luôn giữ cả số yêu cầu và số thực tế.</p></div><div className="role-title-icon"><ClipboardCheck size={24}/></div></div>
     <section className="role-metrics four"><MiniMetric icon={<Repeat2/>} label="Đổi" value={count("exchange")}/><MiniMetric icon={<Handshake/>} label="Mượn" value={count("borrow")}/><MiniMetric icon={<RotateCcw/>} label="Trả" value={count("return")}/><MiniMetric icon={<MessageCircleWarning/>} label="Có chênh lệch" value={discrepancy}/></section></> : null}
     <div className="rounded-xl border border-[var(--border)] bg-white p-3 text-sm"><strong>Chế độ:</strong> {office ? "Trong giờ hành chính · T2–T6, 07:30–16:30" : "Ngoài giờ hành chính / ngày nghỉ"}</div>
+    {canExportInternalReport(profile) ? <Card className="p-3 md:p-4">
+      <CardTitle>Báo cáo Đổi · Mượn · Trả toàn xưởng</CardTitle>
+      <p className="mt-1 text-xs text-[var(--muted-foreground)]">File Excel chia theo từng nhóm và loại khí, có số Yêu cầu và Thực tế, kèm chi tiết từng phiếu.</p>
+      <form method="get" action="/api/reports/internal" className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        <label className="grid gap-1 text-sm font-bold">Từ ngày<Input type="date" name="start" defaultValue={`${toDateInput().slice(0, 7)}-01`} required/></label>
+        <label className="grid gap-1 text-sm font-bold">Đến ngày<Input type="date" name="end" defaultValue={toDateInput()} required/></label>
+        <Button type="submit">Xuất Excel Đổi · Mượn · Trả</Button>
+      </form>
+    </Card> : null}
     {params.error ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-[var(--danger)]">{params.error}</div> : null}
     {(typeFilter || statusFilter || focusId || partialOnly) ? <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm"><span><strong>Đang mở đúng tác vụ từ Tổng quan.</strong> {requests.length} phiếu phù hợp.</span><a href="/internal" className="font-bold text-[var(--brand)]">Xem tất cả →</a></div> : null}
     {(isGroupUser || profile.role === "workshop") ? <GroupQuickPanel groupName={profile.group_name || (profile.role === "workshop" ? "Nhóm Workshop" : "Nhóm")} products={quickProducts} canCreate={canCreate} compact defaultMode={(["exchange","borrow","return"].includes(String(params.action || "")) ? params.action : null) as "exchange"|"borrow"|"return"|null}/> : null}
