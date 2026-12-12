@@ -1,0 +1,309 @@
+/* Trang đăng nhập theo mẫu VICEM Hà Tiên (mau-dang-nhap). Lớp tiền tố lg-/sc- nên không đè CSS khác. */
+.lg-page {
+  --lg-primary: #004a8f;
+  --lg-primary-dark: #002b55;
+  --lg-text: #172033;
+  --lg-muted: #667085;
+  --lg-soft-text: #4a5568;
+  --lg-border: #cfd8e2;
+  --lg-danger: #c7362f;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  grid-template-rows: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  color: var(--lg-text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lg-page *,
+.lg-page *::before,
+.lg-page *::after {
+  box-sizing: border-box;
+}
+
+.lg-page [hidden] {
+  display: none !important;
+}
+
+/* ---------- Panel logo (1/3) ---------- */
+.lg-brand {
+  position: relative;
+  display: grid;
+  grid-column: 1;
+  grid-row: 1;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(16px, 4vh, 48px) 28px 40px;
+  background: linear-gradient(180deg, #ffffff 0%, #eef4fb 100%);
+}
+
+.lg-identity {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  gap: clamp(10px, 2.4vh, 24px);
+}
+
+.lg-logo-header {
+  display: block;
+  width: min(300px, 78%);
+  height: auto;
+}
+
+.lg-logo-symbol {
+  display: block;
+  width: auto;
+  height: clamp(140px, 32vh, 300px);
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.lg-logo-slogan {
+  display: block;
+  width: min(300px, 86%);
+  height: auto;
+}
+
+.lg-copyright {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  left: 0;
+  margin: 0;
+  color: var(--lg-soft-text);
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---------- Tranh nhà máy (nằm sau thẻ) ---------- */
+.lg-scene {
+  position: relative;
+  z-index: 0;
+  grid-column: 2;
+  grid-row: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #bcd9f3 0%, #e8f2fb 62%, #f7fbff 100%);
+}
+
+.lg-sky,
+.lg-ground {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+}
+
+.lg-sky {
+  top: 0;
+  height: 55%;
+}
+
+/* Cao theo tỉ lệ bức tranh (1200x340) để thấy trọn nhà máy; chặn dưới/trên theo chiều cao màn hình. */
+.lg-ground {
+  bottom: 0;
+  height: auto;
+  aspect-ratio: 1200 / 340;
+  min-height: 34vh;
+  max-height: 46vh;
+}
+
+.sc-m1 { fill: var(--sc1, var(--lg-primary)); }
+.sc-m2 { fill: var(--sc2, var(--lg-primary-dark)); }
+.sc-win { fill: #cfe6ff; }
+.sc-ln { fill: none; stroke: var(--scln, rgba(255, 255, 255, 0.5)); stroke-width: 1.3; stroke-linecap: round; }
+.sc-sm { fill: var(--scsm, rgba(255, 255, 255, 0.75)); }
+
+/* ---------- Khu vực form ---------- */
+.lg-form-area {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-column: 2;
+  grid-row: 1;
+  align-content: safe center; /* cửa sổ quá thấp vẫn cuộn được từ đầu, không bị cắt tiêu đề */
+  grid-auto-rows: max-content; /* không để thẻ bị ép thấp (mất nút) trên màn hình ngắn; thay vào đó thì cuộn */
+  justify-items: center;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 40px 24px;
+}
+
+.lg-mobile-brand {
+  display: none;
+}
+
+.lg-card {
+  width: min(430px, 100%);
+  margin-block: auto;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 18px 44px rgba(0, 43, 85, 0.3);
+}
+
+.lg-header {
+  padding: 18px 22px 4px;
+}
+
+.lg-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--lg-primary);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lg-header h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.lg-header p {
+  margin: 3px 0 0;
+  color: var(--lg-soft-text);
+  font-size: 13px;
+}
+
+.lg-body {
+  display: grid;
+  gap: 10px;
+  padding: 14px 22px 18px;
+}
+
+
+.lg-field span {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.lg-field input,
+.lg-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid var(--lg-border);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--lg-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.lg-field input:focus,
+.lg-field select:focus {
+  border-color: var(--lg-primary);
+  outline: 3px solid rgba(0, 74, 143, 0.12);
+}
+
+.lg-message {
+  color: var(--lg-danger);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.lg-message:empty {
+  display: none;
+}
+
+.lg-submit {
+  width: 100%;
+  min-height: 39px;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--lg-primary);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lg-submit:hover {
+  background: var(--lg-primary-dark);
+}
+
+.lg-note {
+  margin: 0;
+  color: var(--lg-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+/* ---------- Cửa sổ thấp ---------- */
+@media (max-height: 700px) {
+  .lg-form-area {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .lg-copyright {
+    display: none;
+  }
+}
+
+@media (max-height: 700px) and (min-width: 901px) {
+  .lg-ground {
+    min-height: 30vh;
+    max-height: 40vh;
+  }
+}
+
+/* ---------- Điện thoại / máy tính bảng dọc ---------- */
+@media (max-width: 900px) {
+  .lg-page {
+    grid-template-columns: 1fr;
+  }
+
+  .lg-brand {
+    display: none;
+  }
+
+  .lg-scene,
+  .lg-form-area {
+    grid-column: 1;
+  }
+
+  .lg-form-area {
+    align-content: start;
+    padding: 0 18px 24px;
+  }
+
+  .lg-mobile-brand {
+    display: grid;
+    justify-items: center;
+    justify-self: stretch;
+    margin: 0 -18px 20px;
+    padding: 14px 18px;
+    background: #ffffff;
+  }
+
+  .lg-mobile-brand .lg-logo-header {
+    width: min(260px, 70%);
+  }
+
+  .lg-card {
+    margin-block: 0;
+  }
+
+  .lg-ground {
+    aspect-ratio: auto;
+    height: 22vh;
+    min-height: 0;
+    max-height: none;
+  }
+}
