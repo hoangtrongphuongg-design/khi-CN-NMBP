@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="lg-identity">
           <Image className="lg-logo-header" src="/brand/login/company-logo-header.png" width={911} height={213} alt="VICEM Hà Tiên" priority />
           <Image className="lg-logo-symbol" src="/brand/login/company-symbol.png" width={822} height={1064} alt="Biểu tượng kỳ lân" priority />
-          <Image className="lg-logo-slogan" src="/brand/login/company-slogan.png" width={911} height={141} alt="Thương hiệu xi măng đầu tiên từ 1964" />
+          <Image className="lg-logo-slogan" src="/brand/login/company-slogan.png" width={911} height={141} alt="Thương hiệu xi măng đầu tiên từ 1964" priority />
         </div>
         <p className="lg-copyright">© 2026. Hệ thống nội bộ Nhà máy Xi măng Bình Phước.</p>
       </div>
