@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import {
+import { House,
   LayoutDashboard, Boxes, Truck, Repeat2, ArrowLeftRight, FileSpreadsheet,
   Settings, LogOut, ClipboardCheck, Warehouse, Bell, UserCircle, Menu, MoreHorizontal
 } from "lucide-react";
@@ -90,7 +90,7 @@ export function AppShell({ profile, children }: { profile: Profile; children: Re
 
     <div className="min-w-0">
       <header className="app-topbar sticky top-0 z-20 flex min-h-[72px] items-center justify-between border-b border-[var(--border)] px-4 md:px-6">
-        <div className="flex min-w-0 items-center gap-3"><button className="desktop-menu-button hidden md:grid" aria-label="Thu gọn menu"><Menu size={18}/></button><div className="md:hidden"><Image src="/brand/company-symbol.png" width={44} height={54} alt="Vicem Hà Tiên" className="h-10 w-auto brightness-0 invert"/></div><div className="min-w-0"><div className="hidden md:block"><div className="app-role-title truncate">Quản lý khí NMBP</div><div className="app-role-subtitle truncate">Hệ thống quản lý khí công nghiệp</div></div><div className="md:hidden"><div className="app-role-title truncate">Quản lý khí NMBP</div><div className="app-role-subtitle truncate">{accountTitle(profile)} · {accountSubtitle(profile)}</div></div></div></div>
+        <div className="flex min-w-0 items-center gap-3"><a href="https://nmbp.company" className="portal-home" aria-label="Về trang chủ nmbp.company"><House size={18} aria-hidden="true"/><span>Trang chủ</span></a><button className="desktop-menu-button hidden md:grid" aria-label="Thu gọn menu"><Menu size={18}/></button><div className="md:hidden"><Image src="/brand/company-symbol.png" width={44} height={54} alt="Vicem Hà Tiên" className="h-10 w-auto brightness-0 invert"/></div><div className="min-w-0"><div className="hidden md:block"><div className="app-role-title truncate">Quản lý khí NMBP</div><div className="app-role-subtitle truncate">Hệ thống quản lý khí công nghiệp</div></div><div className="md:hidden"><div className="app-role-title truncate">Quản lý khí NMBP</div><div className="app-role-subtitle truncate">{accountTitle(profile)} · {accountSubtitle(profile)}</div></div></div></div>
         <div className="flex items-center gap-3"><button aria-label="Thông báo" className="notification-button"><Bell size={21}/><span className="notification-dot"/></button><div className="hidden h-8 w-px bg-current/15 md:block"/><div className="account-identity hidden items-center gap-2 md:flex"><UserCircle size={32}/><div className="text-right"><div className="account-name">{accountTitle(profile)}</div><div className="account-role">{accountSubtitle(profile)}</div></div></div><form action="/api/auth/logout" method="post" className="hidden md:block"><button aria-label="Đăng xuất" className="header-logout-button"><LogOut size={16}/><span>Đăng xuất</span></button></form><form action="/api/auth/logout" method="post" className="md:hidden"><button aria-label="Đăng xuất" className="mobile-logout-button"><LogOut size={18}/></button></form></div>
       </header>
       <main className="role-main mx-auto w-full max-w-[1500px] p-3 pb-24 sm:p-4 md:p-5 md:pb-8">{children}</main>

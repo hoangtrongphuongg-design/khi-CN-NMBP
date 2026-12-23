@@ -1079,3 +1079,14 @@ button,a,input,select,textarea { font-weight:500; }
   .admin-delete-check{justify-self:stretch}
 }
 .admin-overview a.overview-metric{border:1px solid var(--border);background:#fff;box-shadow:0 5px 18px rgba(15,39,71,.05);text-decoration:none}
+
+/* Nút về trang cổng nmbp.company (viền trắng để nổi cả trên thanh đầu trang màu xanh). */
+.portal-home { display:inline-flex; flex:0 0 auto; min-height:40px; align-items:center; gap:6px; border:1.5px solid rgba(255,255,255,.85); border-radius:999px; background:#004A8F; padding:0 14px; color:#fff; font-size:.82rem; font-weight:700; white-space:nowrap; }
+.portal-home:focus-visible { outline:2px solid #004A8F; outline-offset:2px; }
+@media (max-width:767px) {
+  .portal-home { width:44px; min-height:44px; justify-content:center; padding:0; }
+  .portal-home span { display:none; }
+}
+/* Màn hẹp: thu tên web một chút để còn một dòng khi có thêm nút Trang chủ. */
+@media (max-width:420px) { .role-shell .app-topbar .app-role-title { font-size:17px !important; } }
+@media print { .portal-home { display:none !important; } }
