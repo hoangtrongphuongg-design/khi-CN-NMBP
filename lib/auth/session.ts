@@ -54,7 +54,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
     LEFT JOIN organizations o ON o.id=u.organization_id
     WHERE s.token_hash=${hashToken(token)}
       AND s.expires_at>now()
-      AND s.created_at>now()-make_interval(hours => ${SESSION_TTL_HOURS})
+      AND s.created_at>now()-interval '8 hours'
       AND s.session_version=u.session_version
       AND u.active=true
     LIMIT 1
