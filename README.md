@@ -102,7 +102,6 @@ Hoặc trên Neon SQL Editor chạy bộ SQL theo thứ tự trong `NEON_SQL`.
 - `DATABASE_URL` — Neon pooled connection string
 - `DB_POOL_MAX=3`
 - `SESSION_COOKIE_NAME=khicn_session`
-- `SESSION_TTL_DAYS=7`
 - `NEXT_PUBLIC_APP_NAME=Quản lý khí NMBP`
 
 SMTP tùy chọn:

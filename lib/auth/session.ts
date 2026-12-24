@@ -6,6 +6,8 @@ import { getEnv } from "@/lib/env";
 import type { Profile } from "@/types/app";
 
 const COOKIE_NAME = process.env.SESSION_COOKIE_NAME || "khicn_session";
+// Phiên đăng nhập: 8 giờ kể từ lúc đăng nhập (không đọc biến SESSION_TTL_DAYS cũ).
+const SESSION_TTL_HOURS = 8;
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -14,8 +16,7 @@ function hashToken(token: string) {
 export async function createSession(userId: string, sessionVersion: number) {
   const token = randomBytes(32).toString("base64url");
   const tokenHash = hashToken(token);
-  const ttlDays = Number(process.env.SESSION_TTL_DAYS || "7");
-  const expires = new Date(Date.now() + ttlDays * 86400000);
+  const expires = new Date(Date.now() + SESSION_TTL_HOURS * 3600000);
   await sql`
     INSERT INTO user_sessions(user_id,token_hash,session_version,expires_at)
     VALUES (${userId},${tokenHash},${sessionVersion},${expires})
@@ -53,6 +54,7 @@ export async function getCurrentProfile(): Promise<Profile | null> {
     LEFT JOIN organizations o ON o.id=u.organization_id
     WHERE s.token_hash=${hashToken(token)}
       AND s.expires_at>now()
+      AND s.created_at>now()-interval '8 hours'
       AND s.session_version=u.session_version
       AND u.active=true
     LIMIT 1
