@@ -7,7 +7,8 @@ import { canApproveOfficeBorrow, canExecuteWarehouse, canReviewWarehouse } from 
 import { toDateInput } from "@/lib/utils";
 
 type RequestType = "exchange" | "borrow" | "return";
-export type InternalRequestItemInput = { productId: string; quantity: number };
+type ReturnBucket = "full" | "empty";
+export type InternalRequestItemInput = { productId: string; quantity: number; returnBucket?: ReturnBucket };
 export type InternalExecuteItemInput = { itemId: string; actualQty: number; returnBucket?: "full" | "empty" };
 
 function requestPrefix(type: RequestType) {
@@ -64,7 +65,12 @@ export async function createInternalRequest(profile: Profile, input: { requestTy
   if (group?.code === "COI") throw new Error("Nhóm Cối/Mỏ chỉ theo dõi số chai; khi cần đổi liên hệ Workshop qua Zalo");
 
   const items = input.items
-    .map((x) => ({ productId: String(x.productId || ""), quantity: Math.floor(Number(x.quantity || 0)) }))
+    .map((x) => ({
+      productId: String(x.productId || ""),
+      quantity: Math.floor(Number(x.quantity || 0)),
+      // Chỉ phiếu Trả mới có tình trạng chai; không khai thì mặc định chai rỗng.
+      returnBucket: input.requestType === "return" ? (x.returnBucket === "full" ? "full" : "empty") as ReturnBucket : null,
+    }))
     .filter((x) => x.productId);
   if (!items.length) throw new Error("Phiếu phải có ít nhất một loại khí");
   if (items.length > 12) throw new Error("Một phiếu tối đa 12 loại khí");
@@ -99,8 +105,8 @@ export async function createInternalRequest(profile: Profile, input: { requestTy
 
     for (const item of items) {
       await tx`
-        INSERT INTO internal_request_items(internal_request_id,product_id,requested_qty)
-        VALUES (${requestId}::uuid,${item.productId}::uuid,${item.quantity})
+        INSERT INTO internal_request_items(internal_request_id,product_id,requested_qty,return_bucket)
+        VALUES (${requestId}::uuid,${item.productId}::uuid,${item.quantity},${item.returnBucket})
       `;
     }
     await audit({ tx, actorUserId: profile.id, action: "create", entityType: "internal_request", entityId: requestId, after: { requestType: input.requestType, items, note: input.note || null, code } });
@@ -131,7 +137,7 @@ export async function executeInternalRequest(profile: Profile, requestId: string
     } else if (req.status !== "pending") throw new Error("Phiếu không ở trạng thái chờ xử lý");
 
     let items = await tx`
-      SELECT iri.id,iri.product_id,iri.requested_qty::float8 AS requested_qty,p.name AS product_name
+      SELECT iri.id,iri.product_id,iri.requested_qty::float8 AS requested_qty,iri.return_bucket,p.name AS product_name
       FROM internal_request_items iri JOIN products p ON p.id=iri.product_id
       WHERE iri.internal_request_id=${requestId}::uuid ORDER BY iri.created_at,iri.id FOR UPDATE OF iri
     `;
@@ -139,7 +145,7 @@ export async function executeInternalRequest(profile: Profile, requestId: string
       const inserted = await tx`
         INSERT INTO internal_request_items(internal_request_id,product_id,requested_qty,actual_qty,return_bucket,line_status)
         VALUES (${requestId}::uuid,${req.product_id}::uuid,${req.requested_qty},${req.actual_qty},${req.return_bucket},CASE WHEN ${req.actual_qty} IS NULL THEN 'pending' ELSE 'executed' END)
-        RETURNING id,product_id,requested_qty::float8 AS requested_qty
+        RETURNING id,product_id,requested_qty::float8 AS requested_qty,return_bucket
       `;
       items = inserted;
     }
@@ -157,6 +163,8 @@ export async function executeInternalRequest(profile: Profile, requestId: string
       if (!Number.isFinite(actualQty)) throw new Error("Số lượng thực tế không hợp lệ");
       const productId = String(item.product_id);
       affectedProducts.push(productId);
+      // Thủ kho chỉ xác nhận lại tình trạng nhóm đã khai; phiếu cũ chưa khai thì coi là chai rỗng.
+      const returnBucket: ReturnBucket = (input.returnBucket ?? item.return_bucket) === "full" ? "full" : "empty";
 
       if (actualQty > 0) {
         if (req.request_type === "exchange") {
@@ -166,14 +174,13 @@ export async function executeInternalRequest(profile: Profile, requestId: string
           await applyStockDelta({ tx, stockPointId: wh.id, productId, bucket: "full", delta: -actualQty, referenceType: "internal_borrow", referenceId: req.id, actorUserId: profile.id });
           await applyStockDelta({ tx, stockPointId: gp.id, productId, bucket: "managed", delta: actualQty, referenceType: "internal_borrow", referenceId: req.id, actorUserId: profile.id });
         } else {
-          const bucket = input.returnBucket === "full" ? "full" : "empty";
           await applyStockDelta({ tx, stockPointId: gp.id, productId, bucket: "managed", delta: -actualQty, referenceType: "internal_return", referenceId: req.id, actorUserId: profile.id });
-          await applyStockDelta({ tx, stockPointId: wh.id, productId, bucket, delta: actualQty, referenceType: "internal_return", referenceId: req.id, actorUserId: profile.id });
+          await applyStockDelta({ tx, stockPointId: wh.id, productId, bucket: returnBucket, delta: actualQty, referenceType: "internal_return", referenceId: req.id, actorUserId: profile.id });
         }
       }
       totalActual += actualQty;
       await tx`
-        UPDATE internal_request_items SET actual_qty=${actualQty},return_bucket=${req.request_type === "return" ? (input.returnBucket === "full" ? "full" : "empty") : null},line_status='executed',executed_at=now()
+        UPDATE internal_request_items SET actual_qty=${actualQty},return_bucket=${req.request_type === "return" ? returnBucket : null},line_status='executed',executed_at=now()
         WHERE id=${item.id}::uuid
       `;
     }

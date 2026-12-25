@@ -77,7 +77,7 @@ Một phiếu có thể có nhiều dòng khí, ví dụ: O₂ 3 chai + CO₂ 2 
 
 - Đốc công/Giám sát tạo phiếu cho nhóm; Công nhân chỉ xem.
 - Nhóm Cối/Mỏ không tạo phiếu đổi web; khi cần đổi liên hệ Workshop qua Zalo.
-- Thủ kho nhập **số lượng thực tế riêng từng dòng**.
+- Thủ kho nhập **số lượng thực tế riêng từng dòng** (phiếu Trả: xem mục Trả chai).
 - Có thể thực hiện thấp hơn số yêu cầu khi Kho không đủ; hệ thống giữ cả `Yêu cầu` và `Thực tế`.
 - Phiếu được xử lý khi toàn bộ các dòng đã được nhập số thực tế.
 
@@ -96,7 +96,11 @@ Số lượng đổi không được lớn hơn số chai nhóm đang giữ củ
 
 ### Trả chai
 
-Nhóm tạo → Thủ kho nhập số thực tế từng dòng và tình trạng chai trả (đầy/rỗng) → nhóm giảm → Kho tăng → Trưởng kho/Workshop hậu kiểm.
+Nhóm tạo, chọn số lượng và **tình trạng chai** từng dòng (Chai rỗng / Chai đầy, mặc định Chai rỗng) → Thủ kho kiểm và **xác nhận lại** → nhóm giảm → Kho tăng đúng cột đầy/rỗng → Trưởng kho/Workshop hậu kiểm.
+
+- Thủ kho không phải chọn lại đầy/rỗng. Khi thực nhận khác phiếu mới bấm "Thực nhận khác phiếu" để sửa số lượng hoặc tình trạng.
+- Phiếu tạo trước khi có mục này được coi là Chai rỗng.
+- Một loại khí chỉ có một dòng trong phiếu; trả cả chai đầy và chai rỗng cùng loại thì tạo hai phiếu.
 
 Số lượng trả không được lớn hơn số chai nhóm đang giữ.
 

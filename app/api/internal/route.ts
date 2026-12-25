@@ -6,6 +6,10 @@ function wantsJson(request: Request) {
   return (request.headers.get("accept") || "").includes("application/json");
 }
 
+function parseBucket(value: unknown): "full" | "empty" | undefined {
+  return value === "full" || value === "empty" ? value : undefined;
+}
+
 export async function POST(request: Request) {
   const profile = await requireProfile();
   const form = await request.formData();
@@ -17,7 +21,7 @@ export async function POST(request: Request) {
       if (rawItems) {
         const parsed = JSON.parse(rawItems);
         if (!Array.isArray(parsed)) throw new Error("Danh sách loại khí không hợp lệ");
-        items = parsed.map((x: any) => ({ productId: String(x.productId || ""), quantity: Number(x.quantity || 0) }));
+        items = parsed.map((x: any) => ({ productId: String(x.productId || ""), quantity: Number(x.quantity || 0), returnBucket: parseBucket(x.returnBucket) }));
       } else {
         items = [{ productId: String(form.get("product_id") || ""), quantity: Number(form.get("quantity") || 0) }];
       }
@@ -33,10 +37,10 @@ export async function POST(request: Request) {
       const execution = ids.map((id) => ({
         itemId: id,
         actualQty: Number(form.get(`actual_${id}`) || 0),
-        returnBucket: String(form.get(`bucket_${id}`) || "empty") as "full"|"empty",
+        returnBucket: parseBucket(form.get(`bucket_${id}`)),
       }));
       if (!execution.length) {
-        execution.push({ itemId: String(form.get("request_id")), actualQty: Number(form.get("actual_qty") || 0), returnBucket: String(form.get("return_bucket") || "empty") as "full"|"empty" });
+        execution.push({ itemId: String(form.get("request_id")), actualQty: Number(form.get("actual_qty") || 0), returnBucket: parseBucket(form.get("return_bucket")) });
       }
       await executeInternalRequest(profile, String(form.get("request_id")), execution);
     } else if (action === "revise_after_feedback") {
