@@ -13,6 +13,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 export const metadata: Metadata = {
   title: "Quản lý khí NMBP",
   description: "Hệ thống quản lý khí, vỏ chai và giao nhận NMBP",
+  appleWebApp: { capable: false, title: "Khí" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
