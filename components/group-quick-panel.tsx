@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Boxes, CheckCircle2, Handshake, Minus, Plus, Repeat2, RotateCcw, Send, Trash2, Warehouse, X } from "lucide-react";
+import { bucketLabel, type BottleBucket } from "@/components/bucket-badge";
 import { formatNumber } from "@/lib/utils";
 
 type RequestType = "exchange" | "borrow" | "return";
@@ -18,7 +19,9 @@ type ProductQuick = {
   normQty: number;
 };
 
-type DraftItem = { productId: string; quantity: string };
+type DraftItem = { productId: string; quantity: string; returnBucket: BottleBucket };
+
+const BUCKETS: BottleBucket[] = ["empty", "full"];
 
 type Props = {
   groupName: string;
@@ -75,7 +78,7 @@ export function GroupQuickPanel({ groupName, products, canCreate, pendingCount =
     if (!canCreate) return;
     const first = preferredProduct(nextMode);
     setMode(nextMode);
-    setItems(first ? [{ productId: first.id, quantity: "" }] : []);
+    setItems(first ? [{ productId: first.id, quantity: "", returnBucket: "empty" }] : []);
     setNote("");
     setConfirmOpen(false);
   }
@@ -133,14 +136,18 @@ export function GroupQuickPanel({ groupName, products, canCreate, pendingCount =
   }
 
   function updateProduct(index: number, productId: string) {
-    setItems((prev) => prev.map((item, i) => i === index ? { productId, quantity: "" } : item));
+    setItems((prev) => prev.map((item, i) => i === index ? { productId, quantity: "", returnBucket: "empty" } : item));
+  }
+
+  function updateBucket(index: number, returnBucket: BottleBucket) {
+    setItems((prev) => prev.map((item, i) => i === index ? { ...item, returnBucket } : item));
   }
 
   function addItem() {
     const used = new Set(items.map((x) => x.productId));
     const candidates = mode === "borrow" ? products : products.filter((p) => p.groupQty > 0);
     const next = candidates.find((p) => !used.has(p.id)) || products.find((p) => !used.has(p.id));
-    if (next) setItems((prev) => [...prev, { productId: next.id, quantity: "" }]);
+    if (next) setItems((prev) => [...prev, { productId: next.id, quantity: "", returnBucket: "empty" }]);
   }
 
   function removeItem(index: number) {
@@ -246,7 +253,7 @@ export function GroupQuickPanel({ groupName, products, canCreate, pendingCount =
       </div>
 
       {mode ? <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/35 p-0 md:items-center md:p-5" role="presentation">
-        <div role="dialog" aria-modal="true" aria-labelledby="quick-sheet-title" className="max-h-[88vh] w-full overflow-y-auto rounded-t-[28px] border border-[var(--border)] bg-white p-4 shadow-2xl md:max-w-3xl md:rounded-2xl md:p-5">
+        <div role="dialog" aria-modal="true" aria-labelledby="quick-sheet-title" className={`max-h-[88vh] w-full overflow-y-auto rounded-t-[28px] border border-[var(--border)] bg-white p-4 shadow-2xl md:rounded-2xl md:p-5 ${mode === "return" ? "md:max-w-4xl" : "md:max-w-3xl"}`}>
           <div className="mx-auto mb-3 h-1.5 w-20 rounded-full bg-slate-200 md:hidden"/>
           <div className="flex items-start justify-between gap-3">
             <div><h2 id="quick-sheet-title" className="m-0 text-xl font-bold">Tạo phiếu {MODE_LABEL[mode]}</h2><p className="mb-0 mt-1 text-sm text-[var(--muted-foreground)]">Có thể yêu cầu nhiều loại khí trong một phiếu.</p></div>
@@ -262,9 +269,12 @@ export function GroupQuickPanel({ groupName, products, canCreate, pendingCount =
               const quantity = quantityNumber(item.quantity);
               const borrowAfter = product.groupQty + quantity;
               const overNorm = mode === "borrow" && product.normQty > 0 && borrowAfter > product.normQty;
-              return <div key={`${item.productId}-${index}`} className="grid gap-3 border-b border-[var(--border)] p-3 last:border-b-0 md:grid-cols-[1.3fr_1fr_.8fr_auto] md:items-center">
+              return <div key={`${item.productId}-${index}`} className={`grid gap-3 border-b border-[var(--border)] p-3 last:border-b-0 md:items-center ${mode === "return" ? "md:grid-cols-[1.3fr_1fr_1.2fr_.8fr_auto]" : "md:grid-cols-[1.3fr_1fr_.8fr_auto]"}`}>
                 <label className="grid gap-1"><span className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Loại khí</span><div className="flex items-center gap-2"><div className={`grid h-9 w-9 place-items-center rounded-xl ${t.icon}`}><Boxes size={19}/></div><select value={item.productId} onChange={(e) => updateProduct(index, e.target.value)} className="min-h-10 min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-white px-2.5 font-bold">{products.filter((p) => p.id === item.productId || !items.some((x, i) => i !== index && x.productId === p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div></label>
                 <div><div className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">SL yêu cầu</div><div className="mt-1 grid grid-cols-[40px_1fr_40px] overflow-hidden rounded-xl border border-[var(--border)]"><button type="button" onClick={() => stepQty(index, -1)} className="grid min-h-11 place-items-center hover:bg-[var(--muted)]"><Minus size={17}/></button><input className="min-w-0 border-x border-[var(--border)] text-center font-mono-data text-lg font-bold outline-none" inputMode="numeric" pattern="[0-9]*" type="text" autoComplete="off" placeholder="SL" value={item.quantity} onChange={(e) => updateQty(index, e.target.value)}/><button type="button" onClick={() => stepQty(index, 1)} className="grid min-h-11 place-items-center hover:bg-[var(--muted)]"><Plus size={17}/></button></div></div>
+                {mode === "return" ? <fieldset className="m-0 min-w-0 border-0 p-0"><legend className="p-0 text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Tình trạng chai</legend><div className="mt-1 grid grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-1">
+                  {BUCKETS.map((bucket) => <label key={bucket} className="relative cursor-pointer"><input type="radio" name={`bucket-${index}`} value={bucket} checked={item.returnBucket === bucket} onChange={() => updateBucket(index, bucket)} className="peer sr-only"/><span className="grid min-h-11 place-items-center whitespace-nowrap rounded-lg px-2 text-sm font-bold text-[var(--neutral)] transition-colors peer-checked:bg-[var(--brand)] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--brand)]">{bucketLabel(bucket)}</span></label>)}
+                </div></fieldset> : null}
                 <div className="rounded-xl bg-[var(--paper)] px-3 py-2 text-center"><div className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">{mode === "return" ? "Nhóm đang có" : "Kho còn đầy"}</div><div className={`font-mono-data mt-0.5 text-xl font-bold ${mode === "return" ? t.number : "text-[var(--success)]"}`}>{formatNumber(mode === "return" ? product.groupQty : product.warehouseFull)}</div>{overNorm ? <div className="mt-1 text-[10px] font-bold text-[var(--warning)]">Vượt định mức +{formatNumber(borrowAfter - product.normQty)}</div> : null}</div>
                 <button type="button" onClick={() => removeItem(index)} disabled={items.length <= 1} className="justify-self-end rounded-xl p-2.5 text-[var(--danger)] hover:bg-red-50 disabled:opacity-30" aria-label="Xóa dòng"><Trash2 size={19}/></button>
               </div>;
@@ -282,7 +292,7 @@ export function GroupQuickPanel({ groupName, products, canCreate, pendingCount =
       {confirmOpen && mode ? <div className="fixed inset-0 z-[95] grid place-items-center bg-slate-950/45 p-4">
         <div className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-white p-5 shadow-2xl">
           <div className="flex gap-3"><div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blue-50 text-[var(--brand)]"><AlertTriangle size={20}/></div><div><h3 className="m-0 text-base font-bold">Xác nhận gửi yêu cầu {MODE_LABEL[mode]}?</h3><p className="mb-0 mt-2 text-sm leading-6 text-[var(--muted-foreground)]">Phiếu gồm {items.length} loại khí. Hệ thống sẽ lưu đúng số lượng anh/chị đang nhập.</p></div></div>
-          <div className="mt-4 rounded-xl bg-[var(--paper)] p-3 text-sm">{items.map((item) => { const p = productFor(item.productId); return p ? <div key={item.productId} className="flex justify-between gap-3 py-1"><span>{p.name}</span><strong className="font-mono-data">{formatNumber(quantityNumber(item.quantity))} {p.unit}</strong></div> : null; })}</div>
+          <div className="mt-4 rounded-xl bg-[var(--paper)] p-3 text-sm">{items.map((item) => { const p = productFor(item.productId); return p ? <div key={item.productId} className="flex justify-between gap-3 py-1"><span>{p.name}{mode === "return" ? ` · ${bucketLabel(item.returnBucket)}` : ""}</span><strong className="font-mono-data">{formatNumber(quantityNumber(item.quantity))} {p.unit}</strong></div> : null; })}</div>
           <div className="mt-5 grid grid-cols-2 gap-2"><button type="button" onClick={() => setConfirmOpen(false)} className="min-h-11 rounded-xl border border-[var(--border)] font-bold">Quay lại</button><button type="button" onClick={submit} disabled={submitting} className="min-h-11 rounded-xl bg-[var(--brand)] font-bold text-white disabled:opacity-50">{submitting ? "Đang gửi..." : "Xác nhận"}</button></div>
         </div>
       </div> : null}
