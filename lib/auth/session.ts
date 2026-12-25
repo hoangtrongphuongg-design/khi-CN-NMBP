@@ -15,7 +15,8 @@ function hashToken(token: string) {
 export async function createSession(userId: string, sessionVersion: number) {
   const token = randomBytes(32).toString("base64url");
   const tokenHash = hashToken(token);
-  const seconds = sessionSecondsFor((await headers()).get("user-agent"));
+  const sent = await headers();
+  const seconds = sessionSecondsFor(sent.get("user-agent"), sent.get("cookie"));
   const expires = new Date(Date.now() + seconds * 1000);
   await sql`
     INSERT INTO user_sessions(user_id,token_hash,session_version,expires_at)

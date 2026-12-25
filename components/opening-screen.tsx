@@ -2,6 +2,10 @@
  * Viết bằng script thường để hiện ngay, không phải chờ React. Còn phần tử [data-dang-tai] hoặc còn lệnh gọi mạng
  * là chưa xong; quá 12 giây thì vẫn mở ra để người dùng thấy tình trạng thật. */
 const SCRIPT = `(() => {
+  // Điện thoại bật "Trang web cho máy tính" tự báo là máy tính; đánh dấu màn hình cảm ứng để lúc đăng nhập máy chủ vẫn nhận ra.
+  if (navigator.maxTouchPoints > 1 && matchMedia('(pointer: coarse)').matches) {
+    document.cookie = 'man-hinh-cam-ung=1; path=/; max-age=34560000; samesite=lax' + (location.protocol === 'https:' ? '; secure' : '');
+  }
   const saved = document.cookie.match(/(?:^|; )mo-tu-trang-chu=(\\d+)/);
   if (!saved) return;
   const domain = location.hostname.endsWith('nmbp.company') ? '; domain=nmbp.company; secure' : '';
