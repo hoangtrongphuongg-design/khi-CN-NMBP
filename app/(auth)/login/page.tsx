@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { House } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { LoginScene } from "@/components/login-scene";
@@ -45,6 +46,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             {error ? <div role="alert" className="lg-message">{error}</div> : null}
             <button type="submit" className="lg-submit">Đăng nhập</button>
             <p className="lg-note">CBCNV dùng mã số danh bộ. NCC dùng username do Admin cấp.</p>
+            <a href="https://nmbp.company" className="login-home"><House size={18} aria-hidden="true" />Về trang chủ</a>
           </form>
         </section>
       </main>

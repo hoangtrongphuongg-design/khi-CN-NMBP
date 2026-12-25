@@ -307,3 +307,7 @@
     max-height: none;
   }
 }
+/* Nút về trang chủ chung nmbp.company ở ô đăng nhập. */
+.login-home { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 9px 14px; border: 1px solid #004a8f; border-radius: 7px; background: #fff; color: #004a8f; font-size: 13px; font-weight: 700; text-decoration: none; }
+.login-home:hover { background: #eef5fc; }
+.login-home:focus-visible { outline: 3px solid #f5b301; outline-offset: 2px; }
