@@ -23,6 +23,8 @@ export type Profile = {
   organization_name?: string | null;
   active: boolean;
   must_change_password?: boolean;
+  /** Còn bao nhiêu mili giây thì hết phiên đăng nhập. */
+  session_ms_left?: number;
 };
 
 export type InventoryRow = {

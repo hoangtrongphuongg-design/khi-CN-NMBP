@@ -1,13 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { getEnv } from "@/lib/env";
 import type { Profile } from "@/types/app";
+import { sessionSecondsFor } from "./session-device";
 
 const COOKIE_NAME = process.env.SESSION_COOKIE_NAME || "khicn_session";
-// Phiên đăng nhập: 8 giờ kể từ lúc đăng nhập (không đọc biến SESSION_TTL_DAYS cũ).
-const SESSION_TTL_HOURS = 8;
 
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -16,7 +15,8 @@ function hashToken(token: string) {
 export async function createSession(userId: string, sessionVersion: number) {
   const token = randomBytes(32).toString("base64url");
   const tokenHash = hashToken(token);
-  const expires = new Date(Date.now() + SESSION_TTL_HOURS * 3600000);
+  const seconds = sessionSecondsFor((await headers()).get("user-agent"));
+  const expires = new Date(Date.now() + seconds * 1000);
   await sql`
     INSERT INTO user_sessions(user_id,token_hash,session_version,expires_at)
     VALUES (${userId},${tokenHash},${sessionVersion},${expires})
@@ -45,7 +45,8 @@ export async function getCurrentProfile(): Promise<Profile | null> {
   const rows = await sql<Profile[]>`
     SELECT
       u.id,u.username,u.full_name,u.role,u.group_id,COALESCE(u.location_id,g.location_id) AS location_id,u.organization_id,u.active,u.must_change_password,
-      g.name AS group_name,COALESCE(l.code,gl.code) AS location_code,o.name AS organization_name
+      g.name AS group_name,COALESCE(l.code,gl.code) AS location_code,o.name AS organization_name,
+      (EXTRACT(EPOCH FROM s.expires_at-now())*1000)::float8 AS session_ms_left
     FROM user_sessions s
     JOIN users u ON u.id=s.user_id
     LEFT JOIN work_groups g ON g.id=u.group_id
@@ -54,7 +55,6 @@ export async function getCurrentProfile(): Promise<Profile | null> {
     LEFT JOIN organizations o ON o.id=u.organization_id
     WHERE s.token_hash=${hashToken(token)}
       AND s.expires_at>now()
-      AND s.created_at>now()-interval '8 hours'
       AND s.session_version=u.session_version
       AND u.active=true
     LIMIT 1

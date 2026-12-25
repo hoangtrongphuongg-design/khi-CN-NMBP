@@ -5,9 +5,9 @@ import { getCurrentProfile } from "@/lib/auth/session";
 import { LoginScene } from "@/components/login-scene";
 import "./login.css";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; "het-phien"?: string }> }) {
   if (await getCurrentProfile()) redirect("/dashboard");
-  const { error } = await searchParams;
+  const { error, "het-phien": sessionEnded } = await searchParams;
   return (
     <div className="lg-page">
       {/* Panel logo: giữ đúng thứ tự VICEM HÀ TIÊN -> kỳ lân -> khẩu hiệu, màu xanh thật. */}
@@ -35,6 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </header>
 
           <form action="/api/auth/login" method="post" className="lg-body">
+            {sessionEnded && !error ? <p className="login-ended" role="status">Phiên đăng nhập đã hết. Trên máy tính, mỗi lần đăng nhập dùng được 12 giờ, mời bạn đăng nhập lại.</p> : null}
             <label className="lg-field">
               <span>Tên đăng nhập *</span>
               <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="Mã số danh bộ hoặc username" required />
